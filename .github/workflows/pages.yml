@@ -1,8 +1,11 @@
-name: NEXORA GitHub Pages
+name: NOVA Web Builds
 
 on:
   workflow_dispatch:
   push:
+    branches:
+      - main
+  pull_request:
     branches:
       - main
 
@@ -38,10 +41,25 @@ jobs:
       - name: Verify admin center artifact
         run: test -s dist/admin-center/index.html && test -s dist/admin-center/app.js && test -s dist/admin-center/styles.css
       - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+      - name: Build standalone itch.io version
+        run: |
+          npm run build
+          test -s dist/index.html
+          cd dist
+          zip -qr ../NOVA-itchio.zip .
+      - name: Upload itch.io HTML5 package
+        uses: actions/upload-artifact@v4
+        with:
+          name: NOVA-itchio-html5
+          path: NOVA-itchio.zip
+          if-no-files-found: error
+          retention-days: 14
   deploy:
+    if: github.event_name != 'pull_request'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
