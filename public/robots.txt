@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://powerx911.github.io/NOVA/sitemap.xml
